@@ -63,6 +63,8 @@ Run on Android emulator:
 meteor run android --mobile-server http://10.0.2.2:3000
 ```
 
+Set `APP_BRAND=orbit` to launch Welcome Orbit alongside the default classic app. See [Build the two brands](MIGRATION.md#build-the-two-brands) for both native identities and their resource locations.
+
 Run one Meteor command at a time in this app copy. Stop it before switching
 platforms or running Mocha. The second terminal is for Maestro while the native
 Meteor command stays running. When sharing a backend between platforms, use a

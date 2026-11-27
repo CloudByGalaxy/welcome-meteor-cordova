@@ -16,6 +16,16 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    flavorDimensions += "brand"
+    productFlavors {
+        classic {
+            dimension "brand"
+        }
+        orbit {
+            dimension "brand"
+            applicationIdSuffix ".orbit"
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false

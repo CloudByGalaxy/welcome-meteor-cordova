@@ -51,8 +51,8 @@ the README's local setup must use the matching runtime.
 The original `mobile-config.js`, `.meteor/cordova-plugins` and platform entries
 remain available as a Cordova reference. Capacitor does not translate the mobile
 configuration or install plugins from that list. Its plugin discovery uses npm.
-Default native icons and splash assets are used; there were no custom native
-branding inputs to port.
+The classic brand uses the native template icons and splash assets. The original
+Cordova application had no custom branding assets to migrate.
 
 The `.meteor/` metadata in this branch was adapted using the checkout's existing
 `meteor create --from` setup before adding `capacitor`. The `none` release and
@@ -122,4 +122,25 @@ restored, and unexpected concurrent source edits are preserved and reported.
 - Authentication, origin-bound storage, offline records, keychain data and
   entitlements need app-specific migration checks when present.
 - Android 16 edge-to-edge behavior was not exercised on the API 34 emulator.
-- The two-brand example is separate follow-up work.
+
+## Build the two brands
+
+The default `classic` brand keeps the Cordova app ID, display name, and launcher icon. The `orbit` brand installs alongside it as **Welcome Orbit**, with a ringed-planet icon.
+
+| APP_BRAND | Android flavor | iOS scheme | Installed app ID |
+|-----------|----------------|------------|------------------|
+| classic | classic | App | com.idq61wlm3rjzi.weftp5pcclxr |
+| orbit | orbit | Orbit | com.idq61wlm3rjzi.weftp5pcclxr.orbit |
+
+Run one command at a time from the app directory with the integration checkout. Stop the development server before switching brands so Meteor reloads the configuration and synchronizes the selected bundle.
+
+```sh
+APP_BRAND=classic meteor run android --mobile-server http://10.0.2.2:3000
+APP_BRAND=orbit meteor run android --mobile-server http://10.0.2.2:3000
+APP_BRAND=classic meteor run ios
+APP_BRAND=orbit meteor run ios
+```
+
+The same environment variable selects the flavor or scheme for `meteor build`. Android owns the application ID and versions in `android/app/build.gradle`, and Orbit overrides its label and launcher resources in `android/app/src/orbit/`. The two Xcode targets share the Swift sources, storyboards, Capacitor package and web assets. Each target defines its bundle ID, display name, version and icon set in the App project. Keep the Capacitor configuration in sync with these native settings.
+
+On Android API 34 and iOS 26.2, both brands installed side by side, reported their expected identities and display names, and passed the WebView smoke flow. The classic brand also passed the live update, cold launch and restoration checks on both platforms.
