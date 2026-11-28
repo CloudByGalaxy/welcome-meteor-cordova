@@ -134,9 +134,19 @@ configuration. The matching Meteor runtime passed 64 iOS tests, 34 Android
 instrumentation tests and 10 JavaScript tests, including native rollback checks
 with a short configured timeout.
 
+## Release signing
+
+The classic Android build passed release signing with a disposable upload key.
+The APK passed Android's v2 and v3 signature checks. For the AAB, both the
+native Gradle signing configuration and Capacitor's keystore settings produced
+a bundle in which JDK 21 verified all 466 payload entries against the expected
+certificate. The exported AAB matched Gradle's output byte for byte.
+[Verified Meteor revision](https://github.com/meteor/meteor/commit/57a9ac5f34c71dbd68bac2cd21d0dbf27b54865d)
+
 ## Remaining validation
 
-- Signed release AAB and IPA gates remain open in the Meteor integration.
+- Export a signed IPA on a Mac or CI runner configured with the app owner's
+  Apple development team, distribution signing identity and provisioning.
 - Install a release-signed successor with an increased build number over a
   distributed Cordova app to verify signing continuity and persistent state.
 - Check authentication, offline records, permissions, keychain access and
