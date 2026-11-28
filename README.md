@@ -15,9 +15,10 @@ preserving the same application UI, server behavior and original test flows.
 The [comparison against that pinned baseline](https://github.com/CloudByGalaxy/welcome-meteor-cordova/compare/b6f4f8bb614e1c3b53e4d5c2941791736a5a9015...capacitor-transition)
 shows the native project, dependency and configuration changes.
 
-This requires a matching experimental Meteor checkout and a pending native
-startup-timeout follow-up. The guide records those requirements, locally executed
-Android/iOS checks, and the remaining signing and installed-app upgrade validation.
+The example's 60-second startup deadline requires a checkout containing the
+[native timeout change](https://github.com/meteor/meteor/commit/b3c4af8b66627ecb7ae9d8e87d1ca78c4deb814c).
+The migration guide records [what survived an in-place debug update on Android and iOS](https://github.com/CloudByGalaxy/welcome-meteor-cordova/blob/capacitor-transition/MIGRATION.md#in-place-update-from-cordova).
+A release-signed upgrade from a distributed Cordova build still needs validation.
 
 ## Screenshots
 
