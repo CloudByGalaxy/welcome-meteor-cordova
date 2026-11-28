@@ -24,14 +24,12 @@ local `@meteorjs/capacitor` and `@meteorjs/rspack` packages. Stock Meteor 3.6.1
 does not provide this integration merely because the app installs Capacitor npm
 dependencies.
 
-The local validation used Meteor integration revision
-`af156585073111e45a86cb65fd555d2739bed69d` plus a pending native-plugin follow-up
-that reads `plugins.CapacitorMeteorWebApp.startupTimeout` on Android and iOS.
-That follow-up remains local and unpublished. Preserving the original
-60000-millisecond startup deadline is blocked until it is available in the
-selected Meteor runtime. The older native runtime defaults to 30000 milliseconds
-and does not consume the new setting. This branch is a review candidate, and
-the README's local setup must use the matching runtime.
+Android and iOS read `plugins.CapacitorMeteorWebApp.startupTimeout` in the
+[verified Meteor revision](https://github.com/meteor/meteor/commit/b3c4af8b66627ecb7ae9d8e87d1ca78c4deb814c).
+The classic app sets it to 60000 milliseconds to preserve its Cordova startup
+deadline. The published `@meteorjs/capacitor@0.2.0-alpha.1` uses a fixed
+30000 milliseconds. Follow the [checkout setup](README.md#getting-started) to
+link both npm packages after installing dependencies, then rebuild the native app.
 
 ## Preserved behavior and configuration
 
@@ -43,7 +41,7 @@ the README's local setup must use the matching runtime.
 | Generated native ID | Explicit `appId: 'com.idq61wlm3rjzi.weftp5pcclxr'`; `.meteor/.id` is unchanged. |
 | Android version `0.0.1`, code `1` | Preserved in `android/app/build.gradle`. |
 | iOS marketing/build versions `0.0.1` | Preserved in the maintained Xcode project. |
-| `WebAppStartupTimeout = 60000` | Explicit `plugins.CapacitorMeteorWebApp.startupTimeout: 60000`, requiring the pending native follow-up above. |
+| `WebAppStartupTimeout = 60000` | Set `plugins.CapacitorMeteorWebApp.startupTimeout: 60000` in `capacitor.config.js`. |
 | `LoadUrlTimeoutValue = 60000` | Retained as historical Cordova configuration. It has no automatic mapping to this bundled WebView startup. |
 | Generated Cordova native project | Maintained `android/` and `ios/` source; generated assets, plugin wrappers and caches are ignored. |
 | Original Mocha and Maestro tests | Preserved. Additional external-browser/return and real HCP checks run separately. |
@@ -77,10 +75,6 @@ Xcode 26.3 and Maestro 2.12.1.
 | System UI | Light/dark screenshots inspected on both targets. Controls and system text remain visible around status and gesture areas. |
 | Debug artifact and identity | Android APK signature verification passes. Both native apps report the intended ID and version settings. |
 
-The companion Meteor follow-up also passed 10 JavaScript tests and five native
-lifecycle tests on each platform. These are tests of that local Meteor change,
-separate from the example's own flows.
-
 Run Meteor workflow modes sequentially in the same app copy. A concurrent Mocha
 command overwrote a generated native client entry during the initial attempt.
 Restarting the native workflow restored it. The first counter check also raced
@@ -96,7 +90,7 @@ assertion was weakened or test timeout increased to recover these runs.
 ## Reproduce the application checks
 
 Follow the [README setup](README.md#getting-started), including both local npm
-links and the required Meteor follow-up. Leave one native Meteor command serving
+links from the verified checkout. Leave one native Meteor command serving
 the backend and run Maestro from a second terminal. Complete the test device's
 initial browser setup before the external-browser flow.
 
@@ -113,14 +107,41 @@ the test; the app's configured mobile URL must be reachable from the device.
 HCP reports go to `.native-test-results/`. Its temporary source change is
 restored, and unexpected concurrent source edits are preserved and reported.
 
+## In-place update from Cordova
+
+On 2026-11-28, the classic Capacitor debug build replaced the installed PR #3
+Cordova build on each device, without an uninstall or data reset. Before the
+update, the test placed a file in the app's private data directory and wrote a
+test value to `localStorage` from the running Cordova WebView. After replacement,
+it read the file and asked the running Capacitor WebView for the same key.
+
+| Check | Android 14, API 34 emulator | iOS 17.5, iPhone 15 Simulator |
+|---|---|---|
+| Replacement | `adb install -r` accepted the same debug signer, application ID and version code. The first-install time stayed the same. | `simctl install` replaced the app under the same bundle ID and build version. |
+| App-private file | Retained. | Retained in `Library/Application Support`. |
+| WebView local storage | Both apps used `http://localhost`. Capacitor read the value Cordova wrote. | Cordova used `http://localhost:12792` on this installation. The Capacitor WebView used `capacitor://localhost` and returned `null` for the key. |
+| Original Maestro flows | Both passed after replacement, including a published link and two counter increments. | Both passed after replacement with the same assertions. |
+
+Reinstalling the original Cordova build over Capacitor on the iOS Simulator
+made the original value readable again at the same HTTP origin. The counter
+resets on launch, so its Maestro flow alone cannot detect this storage change.
+An iOS app with device-only records needs a transfer path for those records.
+An app that can recover its state from the server can test signing in again and
+restoring it.
+
+Both successor builds included `startupTimeout: 60000` in their packaged
+configuration. The matching Meteor runtime passed 64 iOS tests, 34 Android
+instrumentation tests and 10 JavaScript tests, including native rollback checks
+with a short configured timeout.
+
 ## Remaining validation
 
 - Signed release AAB and IPA gates remain open in the Meteor integration.
-- A successor installed over a distributed Cordova app still needs validation
-  of signing continuity, identity, permissions and persistent state. Fresh
-  installation and this stateless sample do not establish those guarantees.
-- Authentication, origin-bound storage, offline records, keychain data and
-  entitlements need app-specific migration checks when present.
+- Install a release-signed successor with an increased build number over a
+  distributed Cordova app to verify signing continuity and persistent state.
+- Check authentication, offline records, permissions, keychain access and
+  entitlements in apps that use them. For iOS, include a direct update from
+  an older release for users who skip intermediate versions.
 - Android 16 edge-to-edge behavior was not exercised on the API 34 emulator.
 
 ## Build the two brands

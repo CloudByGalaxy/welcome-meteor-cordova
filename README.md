@@ -4,7 +4,7 @@ An experimental Capacitor migration of the Meteor 3.6.1 Cordova example, based o
 
 The repository's [`main` branch](https://github.com/CloudByGalaxy/welcome-meteor-cordova/tree/main) remains the Cordova example. This transition is reviewed separately for the `capacitor-migration` branch. Its native projects are maintained in `android/` and `ios/`. See the [example's migration and validation record](MIGRATION.md) for its changes, tested baseline and remaining requirements. The general migration workflow is maintained with Meteor's Capacitor documentation, linked from that record.
 
-This candidate requires the experimental Meteor integration in [meteor/meteor#14633](https://github.com/meteor/meteor/pull/14633). Preserving the 60-second startup deadline also requires a pending native-plugin follow-up that is currently local and has not been published. The validation below used that follow-up. Adding the configuration option alone to an older runtime does not preserve the deadline.
+This candidate uses the experimental Meteor integration in [meteor/meteor#14633](https://github.com/meteor/meteor/pull/14633). Use a checkout that includes [the native startup-timeout change](https://github.com/meteor/meteor/commit/b3c4af8b66627ecb7ae9d8e87d1ca78c4deb814c) to preserve the Cordova app's 60-second startup deadline. The published `@meteorjs/capacitor@0.2.0-alpha.1` uses a fixed 30-second deadline.
 
 ## Screenshots
 
@@ -25,7 +25,7 @@ This candidate requires the experimental Meteor integration in [meteor/meteor#14
 
 ## Prerequisites
 
-- A Meteor checkout containing the experimental Capacitor integration and the local startup-timeout change described below
+- A Meteor checkout containing the revision linked above
 - Node.js 22 or newer
 - [Xcode](https://developer.apple.com/xcode/) 26 or newer and an available iOS Simulator (for iOS)
 - [Android Studio](https://developer.android.com/studio), JDK 21, Android SDK Platform 36, Build Tools 36.0.0, and the Android SDK Command-line Tools (for Android)
@@ -123,11 +123,11 @@ check is running; unexpected concurrent edits are preserved and reported.
 
 ## Cordova migration decisions
 
-- The native app ID remains `com.idq61wlm3rjzi.weftp5pcclxr`, and `.meteor/.id` is preserved. Android keeps version `0.0.1` and code `1`; iOS keeps marketing/build versions `0.0.1`, matching the generated Cordova baseline. Matching IDs alone does not establish a signed upgrade from an existing installation.
+- The classic brand keeps the native app ID `com.idq61wlm3rjzi.weftp5pcclxr` and the original `.meteor/.id`. Android keeps version `0.0.1` and code `1`. iOS keeps marketing and build versions `0.0.1`. The [in-place update checks](MIGRATION.md#in-place-update-from-cordova) record which data survived replacement of the Cordova app.
 - `cordova-plugin-inappbrowser@6.0.0` is installed through npm. The existing `_system` call and browser fallback remain in `Info.jsx`.
 - `mobile-config.js` and `.meteor/cordova-plugins` are retained as the original Cordova configuration reference. Capacitor does not consume either file.
-- `plugins.CapacitorMeteorWebApp.startupTimeout: 60000` explicitly preserves `WebAppStartupTimeout`. This option requires the accompanying local Meteor native-plugin changes. Rebuild the native apps when changing it. Maestro's 60-second waits are separate test bounds.
+- `plugins.CapacitorMeteorWebApp.startupTimeout: 60000` preserves `WebAppStartupTimeout`. Rebuild the native apps after changing it. Maestro's 60-second waits control how long its assertions wait for the UI.
 - Cordova's `LoadUrlTimeoutValue` has no direct mapping here. Capacitor starts from bundled web assets; cold-start and HCP checks must establish the intended behavior.
 - The metadata under `.meteor/` was adapted with the checkout's existing `meteor create --from` path before adding `capacitor`. The `none` release and checkout package versions are local development setup, not a general instruction to remove an existing application's package constraints.
 
-Keep generated web assets, plugin wrappers and build caches out of version control. Preserve the maintained native projects, application identity, version settings and any signing configuration. Release signing and installed-app data preservation require separate validation.
+Keep generated web assets, plugin wrappers and build caches out of version control. Preserve the maintained native projects, application identity, version settings and signing configuration. Test a signed successor over a distributed Cordova build before release.
