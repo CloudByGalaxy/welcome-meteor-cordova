@@ -24,12 +24,12 @@ local `@meteorjs/capacitor` and `@meteorjs/rspack` packages. Stock Meteor 3.6.1
 does not provide this integration merely because the app installs Capacitor npm
 dependencies.
 
-Android and iOS read `plugins.CapacitorMeteorWebApp.startupTimeout` in the
-[verified Meteor revision](https://github.com/meteor/meteor/commit/b3c4af8b66627ecb7ae9d8e87d1ca78c4deb814c).
-The classic app sets it to 60000 milliseconds to preserve its Cordova startup
-deadline. The published `@meteorjs/capacitor@0.2.0-alpha.1` uses a fixed
-30000 milliseconds. Follow the [checkout setup](README.md#getting-started) to
-link both npm packages after installing dependencies, then rebuild the native app.
+The checkout manages Capacitor 9 and accepts a packed companion whose installed
+version satisfies the app's range and [Meteor's minimum](https://github.com/meteor/meteor/commit/fdc184325e143f1a7e51209b76c467743436343e).
+Classic sets `plugins.CapacitorMeteorWebApp.startupTimeout` to 60000 milliseconds
+to preserve its Cordova startup deadline. The published `0.2.0-alpha.1` predates
+this setting. Follow the [checkout setup](README.md#getting-started) to install
+both archives after `npm ci`, then rebuild the native app.
 
 ## Preserved behavior and configuration
 
@@ -57,7 +57,38 @@ The `.meteor/` metadata in this branch was adapted using the checkout's existing
 source package selections describe this experimental checkout setup. They are
 not a general instruction to remove an existing app's package constraints.
 
-## Local validation recorded on 2026-11-16
+## Direct Capacitor 9 update, 2026-12-02
+
+The starting installation on each device was the unchanged PR #3 checkout
+`b6f4f8bb614e1c3b53e4d5c2941791736a5a9015`, built with the same Meteor
+checkout as the successor. Classic installed directly over Cordova on Android;
+no intermediate Capacitor build or uninstall was involved.
+
+| Check | Android 14, API 34 | iOS 17.5, iPhone 15 Simulator |
+|---|---|---|
+| Cordova baseline | Both original Maestro flows passed. | Both original Maestro flows passed. |
+| Before replacement | Read back `cordova-9-upgrade-20261202` from the private file and from `localStorage` at `http://localhost:12792`. | Read back the same marker from `Library/Application Support` and from the running WebView at `http://localhost:12792`. |
+| Replace with Capacitor 9 classic | `adb install -r` succeeded. The SHA-256 signer, first-install time, app ID, version `0.0.1` and version code `1` matched. | Blocked before installation. |
+| After replacement | The private file retained its value. At `http://localhost`, the running Capacitor WebView returned `null` for the same key. Both original Maestro flows passed. | Neither probe has a post-update result. |
+| External browser and return | InAppBrowser opened `docs.meteor.com` in Chrome. Returning to classic retained the counter, which incremented again. | Blocked before launch. |
+| Bundled hot code push | The manifest changed, the updated title appeared without reinstalling, and a cold launch retained it. The counter worked and the original title and published link returned after source restoration. | Blocked before launch. |
+| Orbit co-installation | Both package IDs were installed. The Orbit APK reported `Welcome Orbit`; its WebView passed the original smoke flow while classic remained installed. | The `Orbit` scheme resolved; co-installation was not tested. |
+
+The origin includes the port. The earlier Android result below used a different
+Cordova origin; it does not establish that local storage survives this direct
+upgrade. Reinstalling the original Android Cordova build over classic made its
+key readable again. Repeating the replacement with the HCP-fixed classic build
+again returned `null`; the private file and first-install time still matched.
+An app with device-only data needs a tested transfer path.
+
+The two server and two client Mocha cases passed. `cap sync ios` included
+InAppBrowser 6, `CapacitorCordova`, the local Capacitor source package and the
+Meteor plugin. Xcode resolved both `App` and `Orbit`. Capacitor 9 requires
+Xcode 27; the test Mac has Xcode 26.3 on macOS 26.0.1, and Xcode 27.0 requires
+macOS 26.6. There is no Capacitor 9 iOS launch, HCP, co-installation, device
+archive or signed IPA result from this host. Provisioning was not reached.
+
+## Historical Capacitor 8 validation, 2026-11-16
 
 These are executed local results, not a claim of GitHub CI coverage. The native
 checks used an Android API 34 emulator and an iOS 26.2 Simulator. The prepared
@@ -90,7 +121,7 @@ assertion was weakened or test timeout increased to recover these runs.
 ## Reproduce the application checks
 
 Follow the [README setup](README.md#getting-started), including both local npm
-links from the verified checkout. Leave one native Meteor command serving
+package archives from the integration checkout. Leave one native Meteor command serving
 the backend and run Maestro from a second terminal. Complete the test device's
 initial browser setup before the external-browser flow.
 
@@ -109,7 +140,7 @@ restored, and unexpected concurrent source edits are preserved and reported.
 
 ## In-place update from Cordova
 
-On 2026-11-28, the classic Capacitor debug build replaced the installed PR #3
+On 2026-11-28, the classic **Capacitor 8** debug build replaced the installed PR #3
 Cordova build on each device, without an uninstall or data reset. Before the
 update, the test placed a file in the app's private data directory and wrote a
 test value to `localStorage` from the running Cordova WebView. After replacement,
@@ -136,7 +167,7 @@ with a short configured timeout.
 
 ## Release signing
 
-The classic Android build passed release signing with a disposable upload key.
+The historical Capacitor 8 classic Android build passed release signing with a disposable upload key.
 The APK passed Android's v2 and v3 signature checks. For the AAB, both the
 native Gradle signing configuration and Capacitor's keystore settings produced
 a bundle in which JDK 21 verified all 466 payload entries against the expected
@@ -172,6 +203,6 @@ APP_BRAND=classic meteor run ios
 APP_BRAND=orbit meteor run ios
 ```
 
-The same environment variable selects the flavor or scheme for `meteor build`. Android owns the application ID and versions in `android/app/build.gradle`, and Orbit overrides its label and launcher resources in `android/app/src/orbit/`. The two Xcode targets share the Swift sources, storyboards, Capacitor package and web assets. Each target defines its bundle ID, display name, version and icon set in the App project. Keep the Capacitor configuration in sync with these native settings.
+The same environment variable selects the flavor or scheme for `meteor build`. Android owns the application ID and versions in `android/app/build.gradle`, and Orbit overrides its label and launcher resources in `android/app/src/orbit/`. The two Xcode targets share the SwiftUI entry point, bridge view, launch screen, Capacitor package and web assets. Each target defines its bundle ID, display name, version and icon set in the App project.
 
-On Android API 34 and iOS 26.2, both brands installed side by side, reported their expected identities and display names, and passed the WebView smoke flow. The classic brand also passed the live update, cold launch and restoration checks on both platforms.
+In the earlier Capacitor 8 run on Android API 34 and iOS 26.2, both brands installed side by side and passed the WebView smoke flow. Classic also passed the live update, cold launch and restoration checks on both platforms.

@@ -1,12 +1,14 @@
 # Welcome Meteor Cordova
 
-An experimental Capacitor migration of the Meteor 3.6.1 Cordova example, based on [PR #3](https://github.com/CloudByGalaxy/welcome-meteor-cordova/pull/3) at `b6f4f8b`. The React components, Konsta UI, Tailwind styling, Meteor publication and counter are preserved, along with both original Maestro flows.
+An experimental migration directly from Cordova to Capacitor 9, based on the Meteor 3.6.1 example in [PR #3](https://github.com/CloudByGalaxy/welcome-meteor-cordova/pull/3) at `b6f4f8b`. The React components, Konsta UI, Tailwind styling, Meteor publication and counter are preserved, along with both original Maestro flows.
 
 The repository's [`main` branch](https://github.com/CloudByGalaxy/welcome-meteor-cordova/tree/main) remains the Cordova example. This transition is reviewed separately for the `capacitor-migration` branch. Its native projects are maintained in `android/` and `ios/`. See the [example's migration and validation record](MIGRATION.md) for its changes, tested baseline and remaining requirements. The general migration workflow is maintained with Meteor's Capacitor documentation, linked from that record.
 
-This candidate uses the experimental Meteor integration in [meteor/meteor#14633](https://github.com/meteor/meteor/pull/14633). Use a checkout that includes [the native startup-timeout change](https://github.com/meteor/meteor/commit/b3c4af8b66627ecb7ae9d8e87d1ca78c4deb814c) to preserve the Cordova app's 60-second startup deadline. The published `@meteorjs/capacitor@0.2.0-alpha.1` uses a fixed 30-second deadline.
+This candidate uses the `capacitor-integration` checkout from [meteor/meteor#14633](https://github.com/meteor/meteor/pull/14633). Its matching npm packages provide the Capacitor 9 runtime and preserve the Cordova app's 60-second startup deadline.
 
 ## Screenshots
+
+These screenshots are from the earlier Capacitor 8 validation. See the [direct Capacitor 9 results](MIGRATION.md#direct-capacitor-9-update-2026-12-02) for current platform coverage.
 
 | iOS | Android |
 |-----|---------|
@@ -21,14 +23,14 @@ This candidate uses the experimental Meteor integration in [meteor/meteor#14633]
 - **Tailwind CSS 4**: Utility-first CSS
 - **Rspack**: Bundler
 - **MongoDB**: Database
-- **Capacitor 8**: Android and iOS native projects, retaining Cordova InAppBrowser 6 through its compatibility layer
+- **Capacitor 9**: Android and SwiftUI/Swift Package Manager iOS projects, retaining Cordova InAppBrowser 6 through the Cordova compatibility layer
 
 ## Prerequisites
 
 - A Meteor checkout containing the revision linked above
-- Node.js 22 or newer
-- [Xcode](https://developer.apple.com/xcode/) 26 or newer and an available iOS Simulator (for iOS)
-- [Android Studio](https://developer.android.com/studio), JDK 21, Android SDK Platform 36, Build Tools 36.0.0, and the Android SDK Command-line Tools (for Android)
+- Node.js 24 or newer
+- [Xcode](https://developer.apple.com/xcode/) 27 or newer and an available iOS Simulator (for iOS)
+- [Android Studio](https://developer.android.com/studio) 2026.1.4 or newer, JDK 21, Android SDK Platform 37, Build Tools 37.0.0, and the Android SDK Command-line Tools (for Android)
 
 ## Getting Started
 
@@ -36,12 +38,19 @@ Select the integration checkout and install dependencies:
 
 ```bash
 export METEOR_CHECKOUT=/path/to/meteor
+export METEOR_BIN="$METEOR_CHECKOUT/meteor"
 export PATH="$METEOR_CHECKOUT:$PATH"
-npm ci
-npm link --no-save "$METEOR_CHECKOUT/npm-packages/meteor-capacitor" "$METEOR_CHECKOUT/npm-packages/meteor-rspack"
+git -C "$METEOR_CHECKOUT" submodule update --init --recursive
+"$METEOR_BIN" --help >/dev/null
+"$METEOR_BIN" npm ci
+packs=$(mktemp -d)
+for package in meteor-capacitor meteor-rspack; do
+  (cd "$METEOR_CHECKOUT/npm-packages/$package" && "$METEOR_BIN" npm pack --pack-destination "$packs")
+done
+"$METEOR_BIN" npm install --no-save --package-lock=false "$packs"/*.tgz
 ```
 
-Both links are required for this source-checkout experiment. Reapply them after npm dependency installation. The manifest and lockfile retain registry versions and contain no machine-specific package paths.
+Install both archives again after `npm ci`; pack them again after changing the checkout. The registry lockfile contains no local paths. `cap sync` resolves the Swift package from the installed `@capacitor/ios` and includes the Cordova runtime for InAppBrowser.
 
 Run in the browser:
 
@@ -123,7 +132,7 @@ check is running; unexpected concurrent edits are preserved and reported.
 
 ## Cordova migration decisions
 
-- The classic brand keeps the native app ID `com.idq61wlm3rjzi.weftp5pcclxr` and the original `.meteor/.id`. Android keeps version `0.0.1` and code `1`. iOS keeps marketing and build versions `0.0.1`. The [in-place update checks](MIGRATION.md#in-place-update-from-cordova) record which data survived replacement of the Cordova app.
+- The classic brand keeps the native app ID `com.idq61wlm3rjzi.weftp5pcclxr` and the original `.meteor/.id`. Android keeps version `0.0.1` and code `1`. iOS keeps marketing and build versions `0.0.1`. The [direct Capacitor 9 update checks](MIGRATION.md#direct-capacitor-9-update-2026-12-02) record which data survived replacement of the Cordova app.
 - `cordova-plugin-inappbrowser@6.0.0` is installed through npm. The existing `_system` call and browser fallback remain in `Info.jsx`.
 - `mobile-config.js` and `.meteor/cordova-plugins` are retained as the original Cordova configuration reference. Capacitor does not consume either file.
 - `plugins.CapacitorMeteorWebApp.startupTimeout: 60000` preserves `WebAppStartupTimeout`. Rebuild the native apps after changing it. Maestro's 60-second waits control how long its assertions wait for the UI.
