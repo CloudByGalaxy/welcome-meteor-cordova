@@ -23,8 +23,9 @@ WebView origin changed and the new app could not read the original local-storage
 key. Classic passed the external-browser return and a real update through cold
 launch; Orbit installed alongside it. The iOS Cordova probes were seeded, but
 the Capacitor 9 successor requires Xcode 27. The guide keeps the previous
-Capacitor 8 results separate. A
-release-signed upgrade from a distributed Cordova app still needs validation.
+Capacitor 8 results separate. A [classic Android release bundle](https://github.com/CloudByGalaxy/welcome-meteor-cordova/blob/capacitor-transition/MIGRATION.md#release-signing)
+passed signature verification with a disposable key. An upgrade signed with the
+distributed Cordova app's production key still needs validation.
 
 ## Screenshots
 
