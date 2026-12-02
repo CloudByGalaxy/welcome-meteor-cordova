@@ -20,8 +20,10 @@ PR #4 moves directly from Cordova to Capacitor 9 using the
 its packed npm dependencies. In the [direct update check](https://github.com/CloudByGalaxy/welcome-meteor-cordova/blob/capacitor-transition/MIGRATION.md#direct-capacitor-9-update-2026-12-02),
 Android kept the classic app's private file and debug signing identity. The
 WebView origin changed and the new app could not read the original local-storage
-key. The iOS Cordova probes were seeded, but the Capacitor 9 successor requires
-Xcode 27. The guide keeps the previous Capacitor 8 results separate. A
+key. Classic passed the external-browser return and a real update through cold
+launch; Orbit installed alongside it. The iOS Cordova probes were seeded, but
+the Capacitor 9 successor requires Xcode 27. The guide keeps the previous
+Capacitor 8 results separate. A
 release-signed upgrade from a distributed Cordova app still needs validation.
 
 ## Screenshots
