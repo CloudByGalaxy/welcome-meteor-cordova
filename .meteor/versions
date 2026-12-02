@@ -7,6 +7,7 @@ binary-heap@1.0.14
 boilerplate-generator@2.2.0
 caching-compiler@2.0.1
 callback-hook@1.8.1
+capacitor@0.1.0-alpha.0
 check@1.5.1
 core-runtime@1.0.0
 ddp@1.4.3

@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Welcome Orbit</string>
+    <string name="title_activity_main">@string/app_name</string>
+    <string name="package_name">com.idq61wlm3rjzi.weftp5pcclxr.orbit</string>
+    <string name="custom_url_scheme">@string/package_name</string>
+</resources>
