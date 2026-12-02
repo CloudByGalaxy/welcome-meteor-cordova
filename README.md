@@ -15,10 +15,14 @@ preserving the same application UI, server behavior and original test flows.
 The [comparison against that pinned baseline](https://github.com/CloudByGalaxy/welcome-meteor-cordova/compare/b6f4f8bb614e1c3b53e4d5c2941791736a5a9015...capacitor-transition)
 shows the native project, dependency and configuration changes.
 
-The example's 60-second startup deadline requires a checkout containing the
-[native timeout change](https://github.com/meteor/meteor/commit/b3c4af8b66627ecb7ae9d8e87d1ca78c4deb814c).
-The migration guide records [what survived an in-place debug update on Android and iOS](https://github.com/CloudByGalaxy/welcome-meteor-cordova/blob/capacitor-transition/MIGRATION.md#in-place-update-from-cordova).
-A release-signed upgrade from a distributed Cordova build still needs validation.
+PR #4 moves directly from Cordova to Capacitor 9 using the
+[Meteor integration checkout](https://github.com/meteor/meteor/pull/14633) and
+its packed npm dependencies. In the [direct update check](https://github.com/CloudByGalaxy/welcome-meteor-cordova/blob/capacitor-transition/MIGRATION.md#direct-capacitor-9-update-2026-12-02),
+Android kept the classic app's private file and debug signing identity. The
+WebView origin changed and the new app could not read the original local-storage
+key. The iOS Cordova probes were seeded, but the Capacitor 9 successor requires
+Xcode 27. The guide keeps the previous Capacitor 8 results separate. A
+release-signed upgrade from a distributed Cordova app still needs validation.
 
 ## Screenshots
 
