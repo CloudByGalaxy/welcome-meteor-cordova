@@ -73,6 +73,7 @@ no intermediate Capacitor build or uninstall was involved.
 | External browser and return | InAppBrowser opened `docs.meteor.com` in Chrome. Returning to classic retained the counter, which incremented again. | Blocked before launch. |
 | Bundled hot code push | The manifest changed, the updated title appeared without reinstalling, and a cold launch retained it. The counter worked and the original title and published link returned after source restoration. | Blocked before launch. |
 | Orbit co-installation | Both package IDs were installed. The Orbit APK reported `Welcome Orbit`; its WebView passed the original smoke flow while classic remained installed. | The `Orbit` scheme resolved; co-installation was not tested. |
+| Signed release artifact | `meteor build --packageType=bundle` exported a classic release AAB using a disposable verification key. JDK 21 verified the signature. | Device archive and signed IPA export were blocked before signing. |
 
 The origin includes the port. The earlier Android result below used a different
 Cordova origin; it does not establish that local storage survives this direct
@@ -166,6 +167,12 @@ instrumentation tests and 10 JavaScript tests, including native rollback checks
 with a short configured timeout.
 
 ## Release signing
+
+For Capacitor 9, the classic debug APK used the same certificate as the independently
+built Cordova APK. Separately, a classic release build used a disposable Gradle
+signing configuration. The exported AAB matched Gradle's output byte for byte,
+and `jarsigner -verify -strict` verified 477 manifest-listed entries against that
+certificate. The disposable key was not used for the in-place update.
 
 The historical Capacitor 8 classic Android build passed release signing with a disposable upload key.
 The APK passed Android's v2 and v3 signature checks. For the AAB, both the
